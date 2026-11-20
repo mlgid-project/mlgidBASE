@@ -48,7 +48,11 @@ def _run_matching(analysis, entry=None, frame_num=None, cif_prepr=None,
             analysis.logger.info(f"cif_prepr is already set. The previous cif_prepr is to be used")
         else:
             analysis.cif_prepr = cif_prepr
-    analysis.cif_prepr = load_cif_prepr(analysis.cif_prepr)
+    try:
+        analysis.cif_prepr = load_cif_prepr(analysis.cif_prepr)
+    except (FileNotFoundError, OSError):
+        analysis.cif_prepr = None
+        raise
     if not hasattr(analysis, 'match_class') or analysis.match_class is None:
         analysis.match_class = set_match_class(analysis.cif_prepr, device)
     if not analysis.from_nexus:

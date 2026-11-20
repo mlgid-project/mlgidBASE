@@ -706,6 +706,7 @@ def _plot_fitted_peaks(ax, fitted_params, mask, amp, qxy, qz):
             edgecolors=colors,
             marker=fitted_params.get('marker', 'o'),
             s=fitted_params.get('marker_size', 50),
+            linewidths=fitted_params.get('line_width', 1),
         )
 
         # --- labels inside scatter ---
@@ -881,17 +882,21 @@ def _plot_matched(ax, matched_params, fitted_params):
         ring_idx = [i for i in ring_idx if amp[i] > intensity_threshold]
         peak_idx = [i for i in peak_idx if amp[i] > intensity_threshold]
 
+        if not (ring_idx or peak_idx):
+            continue
+        lw = next(lw_cycle)
+
         # ---- segments ----
         if matched_params.get('plot_segments', True) and len(peak_idx) > 0:
             label = f"{cif.decode().split('.')[0]} {int(h), int(k), int(l)} {np.round(float(probability), 3)}"
             _plot_matched_segments(ax, matched_params, label, peak_idx, amp, qxy, qz,
-                                   marker_cycle, size_cycle, face_cycle, edge_cycle, tx_cycle)
+                                   marker_cycle, size_cycle, face_cycle, edge_cycle, lw, tx_cycle)
 
         # ---- rings ----
         if matched_params.get('plot_rings', True) and len(ring_idx) > 0:
             label = f"{cif.decode().split('.')[0]} {np.round(float(probability), 3)}"
             _plot_matched_rings(ax, matched_params, label, ring_idx, amp, rad, angles_deg,
-                                lw_cycle, ls_cycle, lc_cycle, tx_cycle)
+                                lw, ls_cycle, lc_cycle, tx_cycle)
 
     if legend_flag:
         ax.legend()
@@ -899,7 +904,7 @@ def _plot_matched(ax, matched_params, fitted_params):
 
 
 def _plot_matched_segments(ax, matched_params, label, peak_idx, amp, qxy, qz,
-                           marker_cycle, size_cycle, face_cycle, edge_cycle, tx_cycle):
+                           marker_cycle, size_cycle, face_cycle, edge_cycle, lw, tx_cycle):
 
     marker = next(marker_cycle)
     marker_size = next(size_cycle)
@@ -922,7 +927,7 @@ def _plot_matched_segments(ax, matched_params, label, peak_idx, amp, qxy, qz,
         marker=marker,
         s=marker_size,
         label=label,
-        linewidths=matched_params.get('line_width', [1]),
+        linewidths=lw,
     )
 
     if matched_params.get('plot_id', False):
@@ -935,9 +940,8 @@ def _plot_matched_segments(ax, matched_params, label, peak_idx, amp, qxy, qz,
 
 
 def _plot_matched_rings(ax, matched_params, label, ring_idx, amp, rad, angles_deg,
-                                lw_cycle, ls_cycle, lc_cycle, tx_cycle):
+                                lw, ls_cycle, lc_cycle, tx_cycle):
 
-    lw = next(lw_cycle)
     ls = next(ls_cycle)
     lc = next(lc_cycle)
     tx = next(tx_cycle)

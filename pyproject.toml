@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mlgidbase"
-version = "0.1.11"
+version = "0.1.12"
 description = "A comprehensive toolbox for grazing-incidence diffraction"
 readme = { file = "README.md", content-type = "text/markdown"}
 authors = [
@@ -12,9 +12,9 @@ authors = [
 ]
 requires-python = ">=3.8"
 dependencies = [
-    "pygid>=0.2.20",
+    "pygid>=0.2.21",
     "mlgiddetect==0.2.8",
-    "pygidfit>=0.1.8",
+    "pygidfit>=0.1.9",
     "mlgidmatch==0.1.3",
 ]
 

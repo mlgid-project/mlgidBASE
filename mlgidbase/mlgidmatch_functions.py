@@ -90,6 +90,29 @@ def _merge_matched_containers(existing, new, peaks_type):
     )
 
 
+def _delete_matched_type(existing, peaks_type):
+    """Remove this peaks_type's own entries from an in-memory matched container,
+    mirroring delete_match's effect on a NeXus file -- so finding no solutions
+    this run clears out whatever that peaks_type had previously saved, without
+    touching the other peaks_type's entries."""
+    if existing is None:
+        return None
+
+    prefix = f"matched_{peaks_type}_"
+    kept = [(name, arr) for name, arr in zip(existing.field_names, existing.results_arrays)
+            if not name.startswith(prefix)]
+    if not kept:
+        return None
+    kept_names = [name for name, _ in kept]
+    kept_arrays = [arr for _, arr in kept]
+
+    metadata = dict(existing.metadata or {})
+    prior_types = [t for t in str(metadata.get('peaks_type', '')).split('+') if t and t != peaks_type]
+    metadata['peaks_type'] = '+'.join(prior_types)
+
+    return ContainerMatched(kept_arrays, kept_names, metadata)
+
+
 def _run_matching_from_memory(analysis, threshold, peaks_type, int_min):
     """
     Perform peak matching using in-memory fitted results.
@@ -163,6 +186,8 @@ def _run_matching_from_memory(analysis, threshold, peaks_type, int_min):
                                                 intensity_roi, indices_roi, n_total)
         if unique_solutions == {}:
             analysis.logger.info(f"No solutions was found. Try to decrease the threshold")
+            analysis.container_match_list[frame_num] = _delete_matched_type(
+                analysis.container_match_list[frame_num], peaks_type)
             continue
         unique_solutions['peaks_type'] = peaks_type
         unique_solutions['metadata'] = _set_matching_metadata(

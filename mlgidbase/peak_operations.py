@@ -393,6 +393,13 @@ def _compute_peak_tracks(analysis, entry, threshold, length, window_size=None):
 
     fitted_peaks_dict = analysis.get_fitted_peaks()[entry]
 
+    if not fitted_peaks_dict:
+        analysis.logger.info(f"No fitted peaks found for entry {entry!r}; nothing to track.")
+        result = ([], np.empty(0, dtype=int), np.empty(0, dtype=int), np.empty(0),
+                  np.empty(0), np.empty(0), np.empty(0), np.empty(0), np.empty(0, dtype=bool))
+        analysis._peak_tracks_cache = (cache_key, result)
+        return result
+
     box_list = []
     frame_num_list = []
 
